@@ -23,6 +23,23 @@ function isExternalPath(path: string): boolean {
   return /^https?:\/\//.test(path)
 }
 
+function safeArticlePath(path: string): string {
+  if (path.startsWith('/') && !path.startsWith('//')) {
+    return encodeURI(path)
+  }
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      const url = new URL(path)
+      if (url.protocol === 'http:' || url.protocol === 'https:') {
+        return encodeURI(url.href)
+      }
+    } catch {
+      return '/'
+    }
+  }
+  return '/'
+}
+
 /**
  * Insert the PR entry among related articles at a stable position (second slot when
  * there is at least one article). Deterministic so SSG/VRT snapshots do not flake.
@@ -73,12 +90,13 @@ export default function RelatedArticles({ articles }: RelatedArticlesProps) {
     <div class={relatedArticlesClass}>
       <ul>
         {items.map((article) => {
-          const external = isExternalPath(article.path)
+          const safePath = safeArticlePath(article.path)
+          const external = isExternalPath(safePath)
           return (
-            <li key={article.path}>
+            <li key={safePath}>
               {article.icon ? <Icon>{article.icon}</Icon> : null}
               <a
-                href={article.path}
+                href={safePath}
                 {...(external
                   ? { target: '_blank', rel: 'noopener noreferrer sponsored' }
                   : {})}
