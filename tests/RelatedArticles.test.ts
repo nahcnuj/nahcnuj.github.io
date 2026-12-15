@@ -101,6 +101,16 @@ describe('RelatedArticles', () => {
     expect(html).toContain(RELATED_PR_AD.icon)
   })
 
+  it('rejects unsafe article link destinations', async () => {
+    const node = RelatedArticles({
+      articles: [{ path: 'javascript:alert(1)', title: 'Unsafe' }],
+    })
+    const stream = await renderToReadableStream(node)
+    const html = await new Response(stream).text()
+    expect(html).toContain('href="/"')
+    expect(html).not.toContain('javascript:')
+  })
+
   it('returns null when no articles', () => {
     const res = RelatedArticles({ articles: [] })
     expect(res).toBeNull()
