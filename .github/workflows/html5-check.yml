@@ -1,4 +1,4 @@
-name: HTML5 validate
+﻿name: HTML5 validate
 
 on:
   workflow_run:
@@ -19,7 +19,7 @@ jobs:
           path: dist
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          # Download the artifact produced by the Deploy run (triggered only by push to gh-pages).
+          # Download the artifact produced by the Deploy run.
 
       - uses: Cyb3r-Jak3/html5validator-action@4ea5e57383ed7e14432ebbaae1b64893b7c5210b
         with:
