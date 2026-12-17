@@ -32,7 +32,7 @@
     "remark-math": "^6.0.0",
     "remark-mdx-frontmatter": "^6.0.0",
     "temporal-polyfill": "^1.0.9",
-    "vite": "^8.3.7"
+    "vite": "^8.4.3"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
