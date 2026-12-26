@@ -43,6 +43,11 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
       - name: Install dependencies
         run: npm ci --omit dev --ignore-scripts --prefer-offline
+      - name: Check ad slot variables
+        if: ${{ !contains(toJSON(vars), '"VITE_AD_SLOTS_PC_RIGHT"') || !contains(toJSON(vars), '"VITE_AD_SLOTS_SP"') }}
+        run: |
+          echo '::error::VITE_AD_SLOTS_PC_RIGHT and VITE_AD_SLOTS_SP must be set in the github-pages environment variables'
+          exit 1
       - name: Build
         env:
           VITE_AD_SLOTS_PC_RIGHT: ${{ vars.VITE_AD_SLOTS_PC_RIGHT }}
