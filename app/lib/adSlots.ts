@@ -1,20 +1,12 @@
 ﻿const parseSlots = (value: string | undefined): string[] => {
   if (!value?.trim()) return []
-  const trimmed = value.trim()
-  if (trimmed.startsWith('[')) {
-    try {
-      const parsed = JSON.parse(trimmed)
-      if (Array.isArray(parsed)) {
-        return parsed.map((v) => String(v).trim()).filter(Boolean)
-      }
-    } catch {
-      // fall through
-    }
+  try {
+    const parsed = JSON.parse(value)
+    if (!Array.isArray(parsed)) return []
+    return parsed.map((v) => String(v).trim()).filter(Boolean)
+  } catch {
+    return []
   }
-  return trimmed
-    .split('|||')
-    .map((v) => v.trim())
-    .filter(Boolean)
 }
 
 const readEnv = (name: string): string | undefined => {
