@@ -1,5 +1,4 @@
 ﻿import { css } from 'hono/css'
-import { raw } from 'hono/html'
 import { PC_RIGHT_AD_SLOTS, SP_AD_SLOTS } from '../lib/adSlots'
 
 const slotClass = css`
@@ -25,7 +24,7 @@ export function PcRightAdSlots() {
     <div class={rightColumnClass}>
       {PC_RIGHT_AD_SLOTS.map((slot, i) => (
         <aside class={slotClass} data-ad-slot={`pc-right-${i + 1}`}>
-          {raw(slot)}
+          {slot}
         </aside>
       ))}
     </div>
@@ -48,7 +47,7 @@ export function SpAdSlots() {
     >
       {SP_AD_SLOTS.map((slot, i) => (
         <aside class={slotClass} data-ad-slot={`sp-${i + 1}`}>
-          {raw(slot)}
+          {slot}
         </aside>
       ))}
     </div>

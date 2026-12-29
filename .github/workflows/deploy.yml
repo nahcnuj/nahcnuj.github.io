@@ -48,6 +48,18 @@ jobs:
         run: |
           echo '::error::VITE_AD_SLOTS_PC_RIGHT and VITE_AD_SLOTS_SP must be set in the github-pages environment variables'
           exit 1
+      - name: Prepare ad slot HTML for validation
+        env:
+          VITE_AD_SLOTS_PC_RIGHT: ${{ vars.VITE_AD_SLOTS_PC_RIGHT }}
+          VITE_AD_SLOTS_SP: ${{ vars.VITE_AD_SLOTS_SP }}
+        run: node scripts/write-ad-slots-html.mjs ad-slots-html
+      - name: Validate ad slot HTML
+        uses: Cyb3r-Jak3/html5validator-action@4ea5e57383ed7e14432ebbaae1b64893b7c5210b
+        with:
+          root: ad-slots-html
+          skip_git_check: true
+          css: false
+          format: json
       - name: Build
         env:
           VITE_AD_SLOTS_PC_RIGHT: ${{ vars.VITE_AD_SLOTS_PC_RIGHT }}
