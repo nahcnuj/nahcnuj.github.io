@@ -1,0 +1,18 @@
+name: Build
+description: Build the site with configured ad slots
+inputs:
+  ad-slots-pc-right:
+    description: HTML for PC right ad slots
+    required: false
+  ad-slots-sp:
+    description: HTML for SP ad slots
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Build
+      shell: bash
+      env:
+        VITE_AD_SLOTS_PC_RIGHT: ${{ inputs.ad-slots-pc-right }}
+        VITE_AD_SLOTS_SP: ${{ inputs.ad-slots-sp }}
+      run: npm run build

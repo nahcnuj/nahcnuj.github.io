@@ -1,7 +1,7 @@
 import { css } from 'hono/css'
 import type { Child } from 'hono/jsx'
 import { jsxRenderer } from 'hono/jsx-renderer'
-import { PcRightAdSlots, SpAdSlots } from '../components/AdSlots'
+import AdSlots from '../components/AdSlots'
 import RootFooter from '../components/RootFooter'
 import RootHeader from '../components/RootHeader'
 import RootLayout from '../components/RootLayout'
@@ -100,14 +100,14 @@ export default jsxRenderer(
           <main class={mainClass}>
             {(props.showHeader ?? true) && <RootHeader />}
             {children}
-            <SpAdSlots />
+            <AdSlots placement="sp" value={import.meta.env.VITE_AD_SLOTS_SP} />
             {(props.showFooter ?? true) && <RootFooter />}
           </main>
           <div class={rightSideClass}>
             <div class={css`max-height:50vh;overflow-y:auto`}>
               <SideNav>{children}</SideNav>
             </div>
-            <PcRightAdSlots />
+            <AdSlots placement="pc-right" value={import.meta.env.VITE_AD_SLOTS_PC_RIGHT} />
           </div>
         </div>
       </RootLayout>

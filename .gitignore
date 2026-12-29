@@ -27,6 +27,3 @@ terminals/
 # Playwright
 test-results/
 playwright-report/
-
-ad-slots-html/
-log.log

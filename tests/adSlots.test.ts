@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSlots } from '../app/lib/adSlots'
+import { parseSlots } from '../app/components/AdSlots'
 
 const html = (value: string | undefined, name = 'VITE_AD_SLOTS_SP') =>
   parseSlots(name, value).map((slot) => slot.toString())

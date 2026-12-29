@@ -1,5 +1,37 @@
 ﻿import { css } from 'hono/css'
-import { PC_RIGHT_AD_SLOTS, SP_AD_SLOTS } from '../lib/adSlots'
+import { raw } from 'hono/html'
+
+export type AdSlotHtml = ReturnType<typeof raw>
+
+export const parseSlots = (name: string, value: string | undefined): AdSlotHtml[] => {
+  if (value === undefined || value.trim() === '') return []
+  const trimmed = value.trim()
+  let slots: string[]
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed)
+      if (!Array.isArray(parsed) || parsed.some((entry) => typeof entry !== 'string' || entry.trim() === '')) {
+        throw new Error(`${name}: must be an array of non-empty HTML strings`)
+      }
+      slots = parsed.map((entry) => entry.trim())
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error
+      slots = trimmed
+        .slice(1, -1)
+        .trim()
+        .replace(/^"|"$/g, '')
+        .split(/"\s*,\s*"/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+      if (slots.length === 0) throw new Error(`${name}: must be an array of non-empty HTML strings`)
+    }
+  } else if (/<[a-z!/]/i.test(trimmed)) {
+    slots = [trimmed]
+  } else {
+    throw new Error(`${name}: must be an array of non-empty HTML strings`)
+  }
+  return slots.map((slot) => raw(slot))
+}
 
 const slotClass = css`
   min-height: 250px;
@@ -18,35 +50,24 @@ const rightColumnClass = css`
   padding: 0.5rem;
 `
 
-export function PcRightAdSlots() {
-  if (PC_RIGHT_AD_SLOTS.length === 0) return null
-  return (
-    <div class={rightColumnClass}>
-      {PC_RIGHT_AD_SLOTS.map((slot, i) => (
-        <aside class={slotClass} data-ad-slot={`pc-right-${i + 1}`}>
-          {slot}
-        </aside>
-      ))}
-    </div>
-  )
-}
+const spColumnClass = css`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: center;
+  @media screen and (min-width: 1200px) {
+    display: none;
+  }
+`
 
-export function SpAdSlots() {
-  if (SP_AD_SLOTS.length === 0) return null
+export default function AdSlots({ placement, value }: { placement: 'pc-right' | 'sp'; value: string | undefined }) {
+  const name = placement === 'pc-right' ? 'VITE_AD_SLOTS_PC_RIGHT' : 'VITE_AD_SLOTS_SP'
+  const slots = parseSlots(name, value)
+  if (slots.length === 0) return null
   return (
-    <div
-      class={css`
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        align-items: center;
-        @media screen and (min-width: 1200px) {
-          display: none;
-        }
-      `}
-    >
-      {SP_AD_SLOTS.map((slot, i) => (
-        <aside class={slotClass} data-ad-slot={`sp-${i + 1}`}>
+    <div class={placement === 'pc-right' ? rightColumnClass : spColumnClass}>
+      {slots.map((slot, i) => (
+        <aside class={slotClass} data-ad-slot={`${placement}-${i + 1}`}>
           {slot}
         </aside>
       ))}
