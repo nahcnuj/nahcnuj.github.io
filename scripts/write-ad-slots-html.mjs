@@ -11,6 +11,10 @@ if (!outputDir) {
 mkdirSync(outputDir, { recursive: true })
 
 for (const name of ['VITE_AD_SLOTS_PC_RIGHT', 'VITE_AD_SLOTS_SP']) {
+  if (!(name in process.env)) {
+    console.error(`${name} must be set`)
+    process.exit(1)
+  }
   const slots = parseSlots(name, process.env[name])
   const body = slots.map((slot) => slot.toString()).join('\n')
   writeFileSync(
