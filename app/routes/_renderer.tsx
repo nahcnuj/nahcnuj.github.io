@@ -1,6 +1,8 @@
 import { css } from 'hono/css'
+import { html } from 'hono/html'
 import type { Child } from 'hono/jsx'
 import { jsxRenderer } from 'hono/jsx-renderer'
+import AdMax from '../components/AdMax'
 import AdSlots from '../components/AdSlots'
 import RootFooter from '../components/RootFooter'
 import RootHeader from '../components/RootHeader'
@@ -94,12 +96,35 @@ export default jsxRenderer(
         openGraph={openGraph}
         useMath={useMath}
         downloadAdPopup={downloadAdPopup === true}
+        headInjection={html`\
+<link rel="preload" href="https://adm.shinobi.jp/o/db2462676e3c50aa524806fb285a546d" as="script">
+<link rel="preload" href="https://adm.shinobi.jp/st/t.js" as="script">
+<link rel="preload" href="https://adm.shinobi.jp/s/ecef110ee254439d10de8dc383b54066" as="script">
+`}
       >
         <div class={wrapperClass}>
-          <div class={leftSideClass} />
+          <div class={leftSideClass}>
+            <aside class={css`height:600px;text-align:center`}>
+              {html`\
+<!-- admax -->
+<script src="https://adm.shinobi.jp/s/ecef110ee254439d10de8dc383b54066"></script>
+<!-- admax -->
+`}
+            </aside>
+          </div>
           <main class={mainClass}>
             {(props.showHeader ?? true) && <RootHeader />}
             {children}
+            <AdMax height="100px" fullWidth>
+              {html`\
+<!-- admax -->
+<div class="admax-switch" data-admax-id="11a058af25dce0b8884cd189862eed63" style="display:inline-block;"></div>
+<script type="text/javascript">
+(admaxads = window.admaxads || []).push({admax_id: "11a058af25dce0b8884cd189862eed63",type: "switch"});</script>
+<script type="text/javascript" charset="utf-8" src="https://adm.shinobi.jp/st/t.js" async></script>
+<!-- admax -->
+`}
+            </AdMax>
             <AdSlots placement="sp" value={import.meta.env.VITE_AD_SLOTS_SP} />
             {(props.showFooter ?? true) && <RootFooter />}
           </main>
@@ -108,6 +133,13 @@ export default jsxRenderer(
               <SideNav>{children}</SideNav>
             </div>
             <AdSlots placement="pc-right" value={import.meta.env.VITE_AD_SLOTS_PC_RIGHT} />
+            <aside class={css`height:600px;text-align:center`}>
+              {html`\
+<!-- admax -->
+<script src="https://adm.shinobi.jp/s/ecef110ee254439d10de8dc383b54066"></script>
+<!-- admax -->
+`}
+            </aside>
           </div>
         </div>
       </RootLayout>
