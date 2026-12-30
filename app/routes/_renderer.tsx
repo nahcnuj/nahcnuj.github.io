@@ -3,6 +3,7 @@ import { html } from 'hono/html'
 import type { Child } from 'hono/jsx'
 import { jsxRenderer } from 'hono/jsx-renderer'
 import AdMax from '../components/AdMax'
+import AdSlots from '../components/AdSlots'
 import RootFooter from '../components/RootFooter'
 import RootHeader from '../components/RootHeader'
 import RootLayout from '../components/RootLayout'
@@ -55,11 +56,10 @@ const rightSideClass = css`
     position: sticky;
     top: 0;
     height: 100vh;
+    overflow-y: auto;
 
     display: flex;
     flex-direction: column;
-    flex-wrap: wrap;
-    justify-content: space-between;
   }
 
   @media screen and (min-width: 1360px) {
@@ -125,12 +125,14 @@ export default jsxRenderer(
 <!-- admax -->
 `}
             </AdMax>
+            <AdSlots placement="sp" value={import.meta.env.VITE_AD_SLOTS_SP} />
             {(props.showFooter ?? true) && <RootFooter />}
           </main>
           <div class={rightSideClass}>
-            <div class={css`height:calc(100vh - 600px - 20px);overflow-y:auto`}>
+            <div class={css`max-height:50vh;overflow-y:auto`}>
               <SideNav>{children}</SideNav>
             </div>
+            <AdSlots placement="pc-right" value={import.meta.env.VITE_AD_SLOTS_PC_RIGHT} />
             <aside class={css`height:600px;text-align:center`}>
               {html`\
 <!-- admax -->
