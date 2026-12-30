@@ -55,6 +55,7 @@ jobs:
         with:
           ad-slots-pc-right: ${{ vars.VITE_AD_SLOTS_PC_RIGHT }}
           ad-slots-sp: ${{ vars.VITE_AD_SLOTS_SP }}
+          ad-slots-article: ${{ vars.VITE_AD_SLOTS_ARTICLE }}
       - name: Verify client script on pages without islands
         run: node scripts/verify-client-script.mjs
       - name: Upload build artifact
