@@ -1,7 +1,6 @@
 import { css } from 'hono/css'
 import type { ArticleLink } from '../lib/articles'
-import { parseSlots } from './AdSlots'
-import { injectArticleAdSlots } from '../lib/injectArticleAdSlots'
+import { injectArticleAdSlots, parseSlots } from './AdSlots'
 import MakamujoBanner from './MakamujoBanner'
 import RelatedArticles from './RelatedArticles'
 

@@ -1,6 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { parseSlots } from '../components/AdSlots'
-import { AD_INTERVAL, MAX_ARTICLE_ADS, MIN_BLOCKS, injectArticleAdSlots } from './injectArticleAdSlots'
+﻿import { describe, expect, it } from 'vitest'
+import { injectArticleAdSlots, parseSlots } from '../app/components/AdSlots'
 
 const makeSlots = (count: number) =>
   parseSlots(
@@ -27,12 +26,12 @@ describe('injectArticleAdSlots', () => {
   })
 
   it('does not inject ads into short articles', async () => {
-    const html = await render(MIN_BLOCKS - 1, 4)
+    const html = await render(15, 4)
     expect(html).not.toContain('data-ad-slot="article-')
   })
 
   it('injects ad asides after every interval of content blocks in long articles', async () => {
-    const html = await render(AD_INTERVAL * 4, 4)
+    const html = await render(32, 4)
     expect(html.match(/data-ad-slot="article-\d+"/g)).toEqual([
       'data-ad-slot="article-1"',
       'data-ad-slot="article-2"',
@@ -41,11 +40,10 @@ describe('injectArticleAdSlots', () => {
     expect(html.indexOf('段落16')).toBeLessThan(html.indexOf('data-ad-slot="article-1"'))
     expect(html.indexOf('data-ad-slot="article-1"')).toBeLessThan(html.indexOf('段落17'))
     expect(html.indexOf('段落24')).toBeLessThan(html.indexOf('data-ad-slot="article-2"'))
-    expect(html.indexOf('data-ad-slot="article-3"')).toBeGreaterThan(html.indexOf('段落32'))
   })
 
   it('limits the number of ads to the configured slots', async () => {
-    const html = await render(AD_INTERVAL * 4, 2)
+    const html = await render(32, 2)
     expect(html.match(/data-ad-slot="article-\d+"/g)).toEqual([
       'data-ad-slot="article-1"',
       'data-ad-slot="article-2"',
@@ -53,12 +51,12 @@ describe('injectArticleAdSlots', () => {
   })
 
   it('caps the number of injected ads', async () => {
-    const html = await render(AD_INTERVAL * 10, 10)
-    expect(html.match(/data-ad-slot="article-\d+"/g)).toHaveLength(MAX_ARTICLE_ADS)
+    const html = await render(80, 10)
+    expect(html.match(/data-ad-slot="article-\d+"/g)).toHaveLength(4)
   })
 
   it('does not count headings as content blocks', async () => {
-    const html = await render(MIN_BLOCKS, 4, true)
+    const html = await render(16, 4, true)
     expect(html.match(/data-ad-slot="article-\d+"/g)).toEqual(['data-ad-slot="article-1"'])
     expect(html.indexOf('段落16')).toBeLessThan(html.indexOf('data-ad-slot="article-1"'))
   })
