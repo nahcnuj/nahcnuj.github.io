@@ -1,6 +1,6 @@
 ﻿import { css } from 'hono/css'
 import { raw } from 'hono/html'
-import { isValidElement, type Child, type JSXNode } from 'hono/jsx'
+import { type Child, Fragment, isValidElement, type JSXNode } from 'hono/jsx'
 
 export type AdSlotHtml = ReturnType<typeof raw>
 
@@ -76,11 +76,22 @@ const articleAdClass = css`
 
 function flatten(children: Child): Child[] {
   if (Array.isArray(children)) return children.flatMap(flatten)
+  if (isValidElement(children) && children.tag === Fragment) {
+    return flatten(children.props.children as Child)
+  }
   return [children]
 }
 
 function isContentBlock(node: Child): node is JSXNode {
   return isValidElement(node) && typeof node.tag === 'string' && CONTENT_BLOCK_TAGS.has(node.tag)
+}
+
+export const resolveArticleAdSlots = (
+  articleSlots: string | undefined,
+  fallbackSlots: string | undefined,
+): AdSlotHtml[] => {
+  const value = articleSlots !== undefined && articleSlots.trim() !== '' ? articleSlots : fallbackSlots
+  return parseSlots('VITE_AD_SLOTS_ARTICLE', value)
 }
 
 export function injectArticleAdSlots(
@@ -89,21 +100,25 @@ export function injectArticleAdSlots(
   options: { minBlocks?: number; interval?: number; maxAds?: number } = {},
 ): Child {
   if (slots.length === 0) return children
-  const minBlocks = options.minBlocks ?? 16
+  const minBlocks = options.minBlocks ?? 12
   const interval = options.interval ?? 8
-  const maxAds = Math.min(slots.length, options.maxAds ?? 4)
+  const maxAds = options.maxAds ?? Math.min(slots.length, 4)
+
+  const nodes = flatten(children)
+  const totalBlocks = nodes.filter(isContentBlock).length
+  if (totalBlocks < minBlocks) return children
 
   const result: Child[] = []
   let blocks = 0
   let injected = 0
-  for (const node of flatten(children)) {
+  for (const node of nodes) {
     result.push(node)
     if (isContentBlock(node)) {
       blocks++
-      if (blocks >= minBlocks && blocks % interval === 0 && injected < maxAds) {
+      if (blocks % interval === 0 && blocks < totalBlocks && injected < maxAds) {
         result.push(
           <aside class={articleAdClass} data-ad-slot={`article-${injected + 1}`}>
-            {slots[injected]}
+            {slots[injected % slots.length]}
           </aside>,
         )
         injected++
