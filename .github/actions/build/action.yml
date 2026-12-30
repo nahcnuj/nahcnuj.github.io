@@ -7,6 +7,9 @@ inputs:
   ad-slots-sp:
     description: HTML for SP ad slots
     required: false
+  ad-slots-article:
+    description: HTML for in-article ad slots
+    required: false
 runs:
   using: composite
   steps:
@@ -15,4 +18,5 @@ runs:
       env:
         VITE_AD_SLOTS_PC_RIGHT: ${{ inputs.ad-slots-pc-right }}
         VITE_AD_SLOTS_SP: ${{ inputs.ad-slots-sp }}
+        VITE_AD_SLOTS_ARTICLE: ${{ inputs.ad-slots-article }}
       run: npm run build

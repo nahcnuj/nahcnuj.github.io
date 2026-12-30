@@ -48,6 +48,7 @@ jobs:
         with:
           ad-slots-pc-right: ${{ vars.VITE_AD_SLOTS_PC_RIGHT }}
           ad-slots-sp: ${{ vars.VITE_AD_SLOTS_SP }}
+          ad-slots-article: ${{ vars.VITE_AD_SLOTS_ARTICLE }}
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:

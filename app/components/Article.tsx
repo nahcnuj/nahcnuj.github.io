@@ -1,5 +1,7 @@
 import { css } from 'hono/css'
 import type { ArticleLink } from '../lib/articles'
+import { parseSlots } from './AdSlots'
+import { injectArticleAdSlots } from '../lib/injectArticleAdSlots'
 import MakamujoBanner from './MakamujoBanner'
 import RelatedArticles from './RelatedArticles'
 
@@ -121,10 +123,12 @@ export default function Article({
   currentPath?: string
 }) {
   const isIndexPage = currentPath?.endsWith('/index.html') ?? false
+  const articleAdSlots = parseSlots('VITE_AD_SLOTS_ARTICLE', import.meta.env.VITE_AD_SLOTS_ARTICLE)
+  const content = injectArticleAdSlots(children, articleAdSlots)
 
   return (
     <div class={articleClass}>
-      <article>{children}</article>
+      <article>{content}</article>
       {relatedArticles && relatedArticles.length > 0 && currentPath && (
         <aside>
           <h2>他の記事</h2>
